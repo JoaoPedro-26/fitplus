@@ -10,19 +10,24 @@ export const styles = StyleSheet.create({
   },
   header: {
     padding: 20,
+    paddingTop: 40,
     backgroundColor: '#007AFF',
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  title: {
+  backButton: {
+    marginRight: 12,
+  },
+  headerTitle: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 4,
+    color: 'white',
+    flex: 1,
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#E3F2FD',
+  headerRight: {
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   section: {
     margin: 16,

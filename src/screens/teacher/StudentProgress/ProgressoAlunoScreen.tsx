@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, Dimensions, FlatList } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, SafeAreaView, ScrollView, Dimensions, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LineChart } from 'react-native-chart-kit';
 import { useNavigation } from '@react-navigation/native';
+import { styles } from './ProgressoAlunoScreen.styles';
 
 // Interface para os dados do aluno
 interface Aluno {
@@ -166,20 +167,20 @@ const ProgressoAlunoScreen = () => {
       </View>
       
       <ScrollView style={styles.scrollView}>
-                 {/* Campo de busca */}
-         <View style={styles.searchContainer}>
-           <Text style={styles.searchLabel}>Informe o nome ou CPF do aluno:</Text>
-           <TextInput
-             style={styles.searchInput}
-             placeholder="Digite o nome ou CPF do aluno"
-             value={searchText}
-             onChangeText={setSearchText}
-           />
-                       <TouchableOpacity style={styles.buscarButton} onPress={handleBuscar}>
-              <Ionicons name="search" size={20} color="white" />
-              <Text style={styles.buscarButtonText}>Buscar</Text>
-            </TouchableOpacity>
-         </View>
+        {/* Campo de busca */}
+        <View style={styles.searchContainer}>
+          <Text style={styles.searchLabel}>Informe o nome ou CPF do aluno:</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Digite o nome ou CPF do aluno"
+            value={searchText}
+            onChangeText={setSearchText}
+          />
+          <TouchableOpacity style={styles.buscarButton} onPress={handleBuscar}>
+            <Ionicons name="search" size={20} color="white" />
+            <Text style={styles.buscarButtonText}>Buscar</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* Lista de alunos */}
         {hasSearched && (
@@ -206,160 +207,4 @@ const ProgressoAlunoScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    backgroundColor: '#F8F9FA' 
-  },
-  scrollView: { 
-    flex: 1 
-  },
-  header: {
-    padding: 20,
-    paddingTop: 40,
-    backgroundColor: '#007AFF',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButton: {
-    marginRight: 12,
-  },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: 'white',
-    flex: 1,
-  },
-  headerIcon: {
-    marginLeft: 12,
-  },
-         searchContainer: {
-      padding: 20,
-      backgroundColor: 'white',
-      marginBottom: 8,
-    },
-    searchLabel: {
-      fontSize: 16,
-      fontWeight: '600',
-      color: '#333',
-      marginBottom: 16,
-    },
-    searchInput: {
-      backgroundColor: '#F8F9FA',
-      borderRadius: 12,
-      padding: 16,
-      fontSize: 16,
-      borderWidth: 1,
-      borderColor: '#E5E5E5',
-      marginBottom: 16,
-    },
-         buscarButton: {
-       backgroundColor: '#007AFF',
-       paddingVertical: 16,
-       paddingHorizontal: 24,
-       borderRadius: 12,
-       flexDirection: 'row',
-       alignItems: 'center',
-       justifyContent: 'center',
-     },
-         buscarButtonText: {
-       color: 'white',
-       fontSize: 16,
-       fontWeight: 'bold',
-       marginLeft: 8,
-     },
-  alunosContainer: {
-    padding: 20,
-  },
-  alunoCard: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  alunoHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  alunoNome: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    flex: 1,
-  },
-  objetivoTag: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-  },
-  objetivoText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  alunoInfo: {
-    gap: 8,
-    marginBottom: 20,
-  },
-  alunoInfoText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  condicaoText: {
-    fontSize: 14,
-    color: '#FF9500',
-    fontWeight: '600',
-  },
-  actionButtons: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  actionButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    gap: 8,
-  },
-  verProgressoButton: {
-    backgroundColor: '#007AFF',
-  },
-  registrarProgressoButton: {
-    backgroundColor: '#34C759',
-  },
-  actionButtonText: {
-    color: 'white',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  noResultsContainer: {
-    alignItems: 'center',
-    padding: 40,
-  },
-  noResultsText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#666',
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  noResultsSubtext: {
-    fontSize: 14,
-    color: '#999',
-    textAlign: 'center',
-  },
-});
-
-export default ProgressoAlunoScreen; 
+export default ProgressoAlunoScreen;

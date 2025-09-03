@@ -408,44 +408,6 @@ const MontarTreinoAlunoScreen = () => {
             numberOfLines={4}
           />
         </View>
-
-        {/* Dicas */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Dicas de Execução</Text>
-          <View style={styles.dicasInputContainer}>
-            <TextInput
-              style={[styles.input, styles.dicaInput]}
-              placeholder="Digite uma dica de execução..."
-              value={novaDica}
-              onChangeText={setNovaDica}
-              multiline
-              numberOfLines={2}
-            />
-            <TouchableOpacity 
-              style={styles.adicionarDicaButton} 
-              onPress={handleAdicionarDica}
-              disabled={!novaDica.trim()}
-            >
-              <Ionicons name="add" size={20} color="white" />
-            </TouchableOpacity>
-          </View>
-          
-          {treinos[treinoAtivo].dicas.length > 0 && (
-            <View style={styles.dicasList}>
-              {treinos[treinoAtivo].dicas.map((dica, index) => (
-                <View key={index} style={styles.dicaItem}>
-                  <Text style={styles.dicaText}>{dica}</Text>
-                  <TouchableOpacity
-                    style={styles.removerDicaButton}
-                    onPress={() => handleRemoverDica(index)}
-                  >
-                    <Ionicons name="close-circle" size={20} color="#FF3B30" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
       </ScrollView>
       {/* Modal para configurar exercício */}
       <Modal

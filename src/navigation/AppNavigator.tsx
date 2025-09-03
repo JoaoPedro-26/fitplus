@@ -16,14 +16,14 @@ import RoleSelectionScreen from '../screens/RoleSelectionScreen';
 import LoginScreen from '../screens/LoginScreen';
 
 // Screens do Professor
-import DietasScreen from '../screens/teacher/DietasScreen';
-import MontarDietaScreen from '../screens/teacher/MontarDietaScreen';
-import ProgressoAlunoScreen from '../screens/teacher/ProgressoAlunoScreen';
-import MontarTreinoScreen from '../screens/teacher/MontarTreinoScreen';
-import MontarTreinoAlunoScreen from '../screens/teacher/MontarTreinoAlunoScreen';
-import CadastrarAlunoScreen from '../screens/teacher/CadastrarAlunoScreen';
-import VisualizarProgressoAlunoScreen from '../screens/teacher/VisualizarProgressoAlunoScreen';
-import RegistrarProgressoAlunoScreen from '../screens/teacher/RegistrarProgressoAlunoScreen';
+import DietasScreen from '../screens/teacher/Diets/DietasScreen';
+import MontarDietaScreen from '../screens/teacher/MountDiet/MontarDietaScreen';
+import ProgressoAlunoScreen from '../screens/teacher/StudentProgress/ProgressoAlunoScreen';
+import MontarTreinoScreen from '../screens/teacher/MountTraining/MontarTreinoScreen';
+import MontarTreinoAlunoScreen from '../screens/teacher/MountTrainingStudent/MontarTreinoAlunoScreen';
+import CadastrarAlunoScreen from '../screens/teacher/RegisterStudent/CadastrarAlunoScreen';
+import VisualizarProgressoAlunoScreen from '../screens/teacher/ViewStudentProgress/VisualizarProgressoAlunoScreen';
+import RegistrarProgressoAlunoScreen from '../screens/teacher/RegisterStudentProgress/RegistrarProgressoAlunoScreen';
 
 // Screens do Aluno
 import WorkoutsScreen from '../screens/student/WorkoutsScreen/WorkoutsScreen';

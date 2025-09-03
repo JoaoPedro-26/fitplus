@@ -8,6 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import { styles } from './DietasAlunoScreen.styles';
 
 // Mock data para a dieta do aluno
@@ -100,6 +101,7 @@ const dietaAluno = {
 };
 
 const DietasAlunoScreen = () => {
+  const navigation = useNavigation();
   const [selectedRefeicao, setSelectedRefeicao] = useState<number | null>(null);
 
   const calcularCaloriasRefeicao = (alimentos: { calorias: number }[]) => {
@@ -159,12 +161,18 @@ const DietasAlunoScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Minha Dieta</Text>
-          <Text style={styles.subtitle}>Plano alimentar personalizado</Text>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={24} color="#fff" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Minha Dieta</Text>
+        <View style={styles.headerRight}>
+          <Ionicons name="nutrition" size={24} color="#fff" />
         </View>
+      </View>
+
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
 
         {/* Informações Gerais */}
         <View style={styles.section}>
