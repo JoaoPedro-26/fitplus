@@ -115,39 +115,9 @@ export interface AppSettings {
   language: 'pt-BR' | 'en-US';
 }
 
-// Navigation Types
-export type RootStackParamList = {
-  RoleSelection: undefined;
-  Login: { role: 'professor' | 'aluno' };
-  ProfessorTabs: undefined;
-  AlunoTabs: undefined;
-  WorkoutDetail: undefined;
-  ExerciseDetail: undefined;
-  MontarTreino: undefined;
-  MontarTreinoAluno: undefined;
-  MontarDieta: undefined;
-  CadastrarAluno: undefined;
-  VisualizarProgressoAluno: undefined;
-  RegistrarProgressoAluno: undefined;
-};
-
-export type ProfessorStackParamList = {
-  Home: undefined;
-  ProgressoAluno: undefined;
-  MontarTreino: undefined;
-  MontarTreinoAluno: undefined;
-  MontarDieta: undefined;
-  CadastrarAluno: undefined;
-  VisualizarProgressoAluno: undefined;
-  RegistrarProgressoAluno: undefined;
-};
-
-export type AlunoStackParamList = {
-  Home: undefined;
-  WorkoutExecution: undefined;
-};
-
-export type WorkoutsStackParamList = {
-  Workouts: undefined;
-  WorkoutExecution: undefined;
-}; 
+export type {
+  RootStackParamList,
+  ProfessorStackParamList,
+  AlunoStackParamList,
+  WorkoutsStackParamList,
+} from './navigation';

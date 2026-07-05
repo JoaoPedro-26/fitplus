@@ -1,0 +1,1 @@
+export { useStudentSearch } from './useStudentSearch';

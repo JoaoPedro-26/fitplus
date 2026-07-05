@@ -6,43 +6,36 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F8F9FA',
   },
   header: {
-    padding: 20,
-    paddingTop: 40,
-    backgroundColor: '#007AFF',
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E0E0E0',
   },
   backButton: {
-    marginRight: 12,
-  },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: 'white',
-    flex: 1,
-  },
-  headerIcon: {
-    marginLeft: 12,
+    padding: 8,
   },
   title: {
-    fontSize: 28,
+    fontSize: 20,
     fontWeight: 'bold',
-    color: 'white',
-    flex: 1,
+    color: '#333',
   },
   saveHeaderButton: {
-    marginLeft: 12,
-  },
-  scrollView: {
-    flex: 1,
+    padding: 8,
   },
   content: {
+    flex: 1,
     padding: 20,
   },
   alunoInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#fff',
+    padding: 20,
     borderRadius: 12,
-    padding: 16,
     marginBottom: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -50,21 +43,21 @@ export const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
-  alunoNome: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
-  },
-  alunoCpf: {
-    fontSize: 16,
-    color: '#666',
-  },
   alunoDetails: {
     marginLeft: 16,
   },
+  alunoNome: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  alunoCpf: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 4,
+  },
   section: {
-    marginBottom: 20,
+    marginBottom: 24,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -73,10 +66,9 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 16,
   },
   addButton: {
     flexDirection: 'row',
@@ -91,22 +83,6 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     marginLeft: 4,
-  },
-  addRefeicaoButton: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-  },
-  addRefeicaoText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-    marginLeft: 8,
   },
   refeicaoCard: {
     backgroundColor: '#fff',

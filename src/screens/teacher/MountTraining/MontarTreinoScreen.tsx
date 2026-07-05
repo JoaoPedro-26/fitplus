@@ -1,88 +1,21 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-  TextInput,
-  FlatList,
-} from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { StudentSearchSection } from '../../../components';
+import { useStudentSearch } from '../../../hooks';
+import { mockStudents } from '../../../mocks';
 import { styles } from './MontarTreinoScreen.styles';
-
-// Interface para os dados do aluno
-interface Aluno {
-  id: string;
-  nome: string;
-  cpf: string;
-  idade: number;
-  altura: number;
-  peso: number;
-  objetivo: 'hipertrofia' | 'emagrecimento' | 'força' | 'resistência' | 'saúde';
-  condicaoEspecial?: string;
-  nivel: 'iniciante' | 'intermediário' | 'avançado';
-}
-
-// Dados mockados dos alunos
-const alunosMock: Aluno[] = [
-  {
-    id: '1',
-    nome: 'João Silva',
-    cpf: '123.456.789-00',
-    idade: 28,
-    altura: 175,
-    peso: 75,
-    objetivo: 'hipertrofia',
-    nivel: 'intermediário',
-  },
-  {
-    id: '2',
-    nome: 'Maria Santos',
-    cpf: '987.654.321-00',
-    idade: 32,
-    altura: 165,
-    peso: 68,
-    objetivo: 'emagrecimento',
-    condicaoEspecial: 'Problema no joelho',
-    nivel: 'iniciante',
-  },
-  {
-    id: '3',
-    nome: 'Pedro Oliveira',
-    cpf: '456.789.123-00',
-    idade: 25,
-    altura: 180,
-    peso: 82,
-    objetivo: 'força',
-    nivel: 'avançado',
-  },
-];
 
 const MontarTreinoScreen = () => {
   const navigation = useNavigation();
-  const [searchText, setSearchText] = useState('');
-  const [filteredAlunos, setFilteredAlunos] = useState<Aluno[]>([]);
-  const [hasSearched, setHasSearched] = useState(false);
-
-  const handleSearch = (text: string) => {
-    setSearchText(text);
-  };
-
-  const handleBuscar = () => {
-    setHasSearched(true);
-    if (searchText.trim() === '') {
-      setFilteredAlunos(alunosMock);
-    } else {
-      const filtered = alunosMock.filter(
-        (aluno) =>
-          aluno.nome.toLowerCase().includes(searchText.toLowerCase()) ||
-          aluno.cpf.replace(/[.-]/g, '').includes(searchText.replace(/[.-]/g, ''))
-      );
-      setFilteredAlunos(filtered);
-    }
-  };
+  const {
+    searchText,
+    setSearchText,
+    filteredItems: filteredAlunos,
+    hasSearched,
+    handleSearch,
+  } = useStudentSearch(mockStudents);
 
   const getObjetivoText = (objetivo: string) => {
     switch (objetivo) {
@@ -118,7 +51,7 @@ const MontarTreinoScreen = () => {
     }
   };
 
-  const handleAlunoPress = (aluno: Aluno) => {
+  const handleAlunoPress = (aluno: (typeof mockStudents)[number]) => {
     // Navegar para a tela de montagem de treino específica do aluno
     (navigation as any).navigate('MontarTreinoAluno', { aluno });
   };
@@ -153,27 +86,11 @@ const MontarTreinoScreen = () => {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.searchContainer}>
-          <View style={styles.searchInputContainer}>
-            <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Buscar por nome ou CPF..."
-              value={searchText}
-              onChangeText={handleSearch}
-              placeholderTextColor="#999"
-            />
-            {searchText.length > 0 && (
-              <TouchableOpacity onPress={() => handleSearch('')}>
-                <Ionicons name="close-circle" size={20} color="#666" />
-              </TouchableOpacity>
-            )}
-          </View>
-          <TouchableOpacity style={styles.buscarButton} onPress={handleBuscar}>
-            <Ionicons name="search" size={20} color="white" />
-            <Text style={styles.buscarButtonText}>Buscar</Text>
-          </TouchableOpacity>
-        </View>
+        <StudentSearchSection
+          value={searchText}
+          onChangeText={setSearchText}
+          onSearch={handleSearch}
+        />
 
         {hasSearched && (
           <View style={styles.listContainer}>

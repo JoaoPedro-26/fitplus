@@ -1,82 +1,28 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, SafeAreaView, ScrollView, Dimensions, FlatList } from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LineChart } from 'react-native-chart-kit';
 import { useNavigation } from '@react-navigation/native';
+import { StudentSearchSection } from '../../../components';
+import { useStudentSearch } from '../../../hooks';
+import { mockStudents, type MockStudent } from '../../../mocks';
 import { styles } from './ProgressoAlunoScreen.styles';
-
-// Interface para os dados do aluno
-interface Aluno {
-  id: string;
-  nome: string;
-  cpf: string;
-  idade: number;
-  altura: number;
-  peso: number;
-  objetivo: 'hipertrofia' | 'emagrecimento' | 'força' | 'resistência' | 'saúde';
-  condicaoEspecial?: string;
-  nivel: 'iniciante' | 'intermediário' | 'avançado';
-}
 
 const ProgressoAlunoScreen = () => {
   const navigation = useNavigation();
-  const [searchText, setSearchText] = useState('');
-  const [filteredAlunos, setFilteredAlunos] = useState<Aluno[]>([]);
-  const [hasSearched, setHasSearched] = useState(false);
 
-  // Dados mockados de alunos
-  const alunosMock: Aluno[] = [
-    {
-      id: '1',
-      nome: 'João Pedro da Silva',
-      cpf: '123.456.789-00',
-      idade: 28,
-      altura: 175,
-      peso: 75.5,
-      objetivo: 'emagrecimento',
-      nivel: 'intermediário',
-      condicaoEspecial: 'Problema no joelho direito',
-    },
-    {
-      id: '2',
-      nome: 'Maria Santos Oliveira',
-      cpf: '987.654.321-00',
-      idade: 32,
-      altura: 162,
-      peso: 68.0,
-      objetivo: 'hipertrofia',
-      nivel: 'avançado',
-    },
-    {
-      id: '3',
-      nome: 'Carlos Eduardo Costa',
-      cpf: '456.789.123-00',
-      idade: 25,
-      altura: 180,
-      peso: 82.0,
-      objetivo: 'força',
-      nivel: 'iniciante',
-    },
-  ];
+  const {
+    searchText,
+    setSearchText,
+    filteredItems: filteredAlunos,
+    hasSearched,
+    handleSearch,
+  } = useStudentSearch(mockStudents);
 
-  const handleBuscar = () => {
-    if (searchText.trim()) {
-      const filtered = alunosMock.filter(aluno =>
-        aluno.nome.toLowerCase().includes(searchText.toLowerCase()) ||
-        aluno.cpf.replace(/\D/g, '').includes(searchText.replace(/\D/g, ''))
-      );
-      setFilteredAlunos(filtered);
-    } else {
-      setFilteredAlunos(alunosMock);
-    }
-    setHasSearched(true);
-  };
-
-  const handleVerProgresso = (aluno: Aluno) => {
+  const handleVerProgresso = (aluno: MockStudent) => {
     (navigation as any).navigate('VisualizarProgressoAluno', { aluno });
   };
 
-  const handleRegistrarProgresso = (aluno: Aluno) => {
+  const handleRegistrarProgresso = (aluno: MockStudent) => {
     (navigation as any).navigate('RegistrarProgressoAluno', { aluno });
   };
 
@@ -114,7 +60,7 @@ const ProgressoAlunoScreen = () => {
     }
   };
 
-  const renderAlunoCard = ({ item }: { item: Aluno }) => (
+  const renderAlunoCard = ({ item }: { item: MockStudent }) => (
     <View style={styles.alunoCard}>
       <View style={styles.alunoHeader}>
         <Text style={styles.alunoNome}>{item.nome}</Text>
@@ -167,22 +113,12 @@ const ProgressoAlunoScreen = () => {
       </View>
       
       <ScrollView style={styles.scrollView}>
-        {/* Campo de busca */}
-        <View style={styles.searchContainer}>
-          <Text style={styles.searchLabel}>Informe o nome ou CPF do aluno:</Text>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Digite o nome ou CPF do aluno"
-            value={searchText}
-            onChangeText={setSearchText}
-          />
-          <TouchableOpacity style={styles.buscarButton} onPress={handleBuscar}>
-            <Ionicons name="search" size={20} color="white" />
-            <Text style={styles.buscarButtonText}>Buscar</Text>
-          </TouchableOpacity>
-        </View>
+        <StudentSearchSection
+          value={searchText}
+          onChangeText={setSearchText}
+          onSearch={handleSearch}
+        />
 
-        {/* Lista de alunos */}
         {hasSearched && (
           <View style={styles.alunosContainer}>
             {filteredAlunos.length > 0 ? (

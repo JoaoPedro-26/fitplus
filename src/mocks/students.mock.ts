@@ -1,0 +1,50 @@
+import type { MockStudent } from './types';
+import { mariaSantosProfessorDiet } from './diets.mock';
+
+export const mockStudents: MockStudent[] = [
+  {
+    id: '1',
+    nome: 'João Silva',
+    cpf: '123.456.789-00',
+    idade: 28,
+    altura: 175,
+    peso: 75,
+    objetivo: 'hipertrofia',
+    nivel: 'intermediário',
+    dieta: null,
+  },
+  {
+    id: '2',
+    nome: 'Maria Santos',
+    cpf: '987.654.321-00',
+    idade: 32,
+    altura: 165,
+    peso: 68,
+    objetivo: 'emagrecimento',
+    condicaoEspecial: 'Problema no joelho',
+    nivel: 'iniciante',
+    dieta: mariaSantosProfessorDiet,
+  },
+  {
+    id: '3',
+    nome: 'Pedro Costa',
+    cpf: '111.222.333-44',
+    idade: 25,
+    altura: 180,
+    peso: 82,
+    objetivo: 'força',
+    nivel: 'avançado',
+    dieta: null,
+  },
+  {
+    id: '4',
+    nome: 'Ana Oliveira',
+    cpf: '555.666.777-88',
+    idade: 29,
+    altura: 168,
+    peso: 62,
+    objetivo: 'saúde',
+    nivel: 'intermediário',
+    dieta: null,
+  },
+];

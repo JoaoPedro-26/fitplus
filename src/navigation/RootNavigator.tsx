@@ -1,0 +1,38 @@
+import React from 'react';
+import { createStackNavigator } from '@react-navigation/stack';
+import { RootStackParamList } from '../types/navigation';
+
+import RoleSelectionScreen from '../screens/shared/auth/RoleSelectionScreen';
+import LoginScreen from '../screens/shared/auth/LoginScreen';
+import WorkoutDetailScreen from '../screens/student/WorkoutDetailScreen';
+import ExerciseDetailScreen from '../screens/student/ExerciseDetailScreen';
+import MontarTreinoScreen from '../screens/teacher/MountTraining';
+import MontarTreinoAlunoScreen from '../screens/teacher/MountTrainingStudent';
+import MontarDietaScreen from '../screens/teacher/MountDiet';
+import CadastrarAlunoScreen from '../screens/teacher/RegisterStudent';
+import VisualizarProgressoAlunoScreen from '../screens/teacher/ViewStudentProgress';
+import RegistrarProgressoAlunoScreen from '../screens/teacher/RegisterStudentProgress';
+
+import ProfessorNavigator from './ProfessorNavigator';
+import AlunoNavigator from './AlunoNavigator';
+
+const Stack = createStackNavigator<RootStackParamList>();
+
+const RootNavigator = () => (
+  <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Screen name="RoleSelection" component={RoleSelectionScreen} />
+    <Stack.Screen name="Login" component={LoginScreen} />
+    <Stack.Screen name="ProfessorTabs" component={ProfessorNavigator} />
+    <Stack.Screen name="AlunoTabs" component={AlunoNavigator} />
+    <Stack.Screen name="WorkoutDetail" component={WorkoutDetailScreen} />
+    <Stack.Screen name="ExerciseDetail" component={ExerciseDetailScreen} />
+    <Stack.Screen name="MontarTreino" component={MontarTreinoScreen} />
+    <Stack.Screen name="MontarTreinoAluno" component={MontarTreinoAlunoScreen} />
+    <Stack.Screen name="MontarDieta" component={MontarDietaScreen} />
+    <Stack.Screen name="CadastrarAluno" component={CadastrarAlunoScreen} />
+    <Stack.Screen name="VisualizarProgressoAluno" component={VisualizarProgressoAlunoScreen} />
+    <Stack.Screen name="RegistrarProgressoAluno" component={RegistrarProgressoAlunoScreen} />
+  </Stack.Navigator>
+);
+
+export default RootNavigator;
