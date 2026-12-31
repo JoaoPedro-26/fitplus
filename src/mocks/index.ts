@@ -24,3 +24,5 @@ export {
 } from './studentWorkouts.mock';
 export { studentDiet, dietDoneToday } from './studentDiet.mock';
 export { turmaInfo, turmaState, challenge, newId } from './turma.mock';
+export { sessionsInPeriod, loadStats, shortDate } from './loads';
+export type { LoadPeriod } from './loads';

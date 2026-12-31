@@ -4,6 +4,8 @@ export type TrainingMethod = 'normal' | 'progressao' | 'dropset' | 'biset' | 'pi
 
 export interface MethodInfo {
   name: string;
+  /** Nome curto para etiquetas: "Normal", "Drop set"... */
+  tag: string;
   /** Explicação curta (guia de métodos) */
   short: string;
   /** Como fazer, mostrado na execução */

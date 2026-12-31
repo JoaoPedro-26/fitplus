@@ -3,6 +3,7 @@ import type { MethodInfo, StudentWorkout, TrainingMethod, LoadSession, StudentSe
 export const methodInfo: Record<TrainingMethod, MethodInfo> = {
   normal: {
     name: 'Série normal',
+    tag: 'Normal',
     short: 'Mesma carga, com descanso entre as séries.',
     how: 'Mesma carga em todas as séries. Faça as repetições indicadas e descanse entre elas.',
     example: 'Ex.: 4 x 8 a 12 com 60 kg',
@@ -15,6 +16,7 @@ export const methodInfo: Record<TrainingMethod, MethodInfo> = {
   },
   progressao: {
     name: 'Progressão de carga',
+    tag: 'Progressão',
     short: 'O peso sobe a cada série e as repetições descem.',
     how: 'Aumente o peso a cada série. As repetições diminuem conforme a carga sobe.',
     example: 'Ex.: 12, 10, 8, 6 reps',
@@ -27,6 +29,7 @@ export const methodInfo: Record<TrainingMethod, MethodInfo> = {
   },
   dropset: {
     name: 'Drop set',
+    tag: 'Drop set',
     short: 'Perto da falha, reduza o peso e continue sem parar.',
     how: 'Na última série, faça perto da falha, reduza o peso e continue sem descansar.',
     example: 'Ex.: 25, depois 18, depois 12 kg',
@@ -39,6 +42,7 @@ export const methodInfo: Record<TrainingMethod, MethodInfo> = {
   },
   biset: {
     name: 'Bi-set',
+    tag: 'Bi-set',
     short: 'Dois exercícios seguidos, descanso só depois do par.',
     how: 'Faça o exercício A e logo depois o B, sem pausa. Descanse só depois dos dois.',
     example: 'Ex.: crucifixo + flexão',
@@ -51,6 +55,7 @@ export const methodInfo: Record<TrainingMethod, MethodInfo> = {
   },
   pico: {
     name: 'Pico de contração',
+    tag: 'Pico',
     short: 'Segure no ponto de maior contração.',
     how: 'No ponto de maior contração, segure 2 segundos antes de voltar devagar.',
     example: 'Ex.: 2 segundos em cada repetição',

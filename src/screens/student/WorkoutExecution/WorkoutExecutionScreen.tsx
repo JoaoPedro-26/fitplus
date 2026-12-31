@@ -1,432 +1,221 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-  Dimensions,
-  Vibration,
-  TextInput,
-  Modal,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import type { StackNavigationProp } from '@react-navigation/stack';
-import { LineChart } from 'react-native-chart-kit';
-import { mockWorkoutExecutionExercises } from '../../../mocks';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { View, Text, TextInput, Pressable, Alert } from 'react-native';
+import { useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../types/navigation';
+import { useRootNavigation } from '../../../navigation/useRootNavigation';
+import { Screen, Card, Button, Title, Heading, Body, Muted, ProgressBar } from '../../../components/ui';
+import { MethodSheet } from '../../../components/student/MethodSheet';
+import { findWorkout, methodInfo, type StudentExercise, type StudentSetLine } from '../../../mocks';
+import { colors } from '../../../theme';
+import { RestView, type RestInfo } from './RestView';
 import { styles } from './WorkoutExecutionScreen.styles';
 
-const { width } = Dimensions.get('window');
+/** "série 2" para linhas numéricas; "Drop 1", "2A" ficam como estão. */
+const lineName = (l: StudentSetLine) => (/^\d+$/.test(l.label) ? `série ${l.label}` : l.label);
+const lineNameCap = (l: StudentSetLine) => {
+  const n = lineName(l);
+  return n.charAt(0).toUpperCase() + n.slice(1);
+};
+const kgText = (kg: string) => (kg === 'corpo' ? 'peso do corpo' : `${kg} kg`);
 
 const WorkoutExecutionScreen = () => {
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
-  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
-  const [currentSet, setCurrentSet] = useState(1);
-  const [timer, setTimer] = useState(10);
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
-  const [completedSets, setCompletedSets] = useState<number[]>([]);
-  const [weights, setWeights] = useState<{ [key: string]: string }>({});
-  const [showProgressModal, setShowProgressModal] = useState(false);
-  const [showTimer, setShowTimer] = useState(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const navigation = useRootNavigation();
+  const route = useRoute<RouteProp<RootStackParamList, 'WorkoutExecution'>>();
+  const workout = findWorkout(route.params?.workoutId ?? 'A');
+  const exercises = workout.exercises;
 
-  const exercises = mockWorkoutExecutionExercises;
+  const startedAt = useRef(Date.now());
+  const [index, setIndex] = useState(0);
+  /** Linhas feitas: done[exerciseId][linha] */
+  const [done, setDone] = useState<Record<string, boolean[]>>({});
+  /** Carga digitada: kg["exerciseId:linha"] */
+  const [kg, setKg] = useState<Record<string, string>>({});
+  const [rest, setRest] = useState<RestInfo | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
-  const currentExercise = exercises[currentExerciseIndex];
+  const exercise: StudentExercise = exercises[index];
+  const doneLines = done[exercise.id] ?? [];
+  const nextLine = exercise.lines.findIndex((_, i) => !doneLines[i]);
+  const allDone = nextLine === -1;
+  const isLast = index === exercises.length - 1;
+  const info = methodInfo[exercise.method];
 
-  useEffect(() => {
-    if (isTimerRunning && timer > 0) {
-      timerRef.current = setTimeout(() => {
-        setTimer(timer - 1);
-        // Vibra quando faltam 5 segundos ou menos
-        if (timer <= 5) {
-          Vibration.vibrate(200);
-        }
-      }, 1000);
-    } else if (timer === 0) {
-      setIsTimerRunning(false);
-      setShowTimer(false);
-      Vibration.vibrate([0, 500, 200, 500]);
-    }
+  const totalDoneSets = useMemo(
+    () => Object.values(done).reduce((sum, arr) => sum + arr.filter(Boolean).length, 0),
+    [done],
+  );
 
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, [timer, isTimerRunning]);
+  const kgFor = (ex: StudentExercise, i: number) => kg[`${ex.id}:${i}`] ?? ex.lines[i].kg;
 
-  const handleStartTimer = () => {
-    setIsTimerRunning(true);
-  };
-
-  const handleStopTimer = () => {
-    setIsTimerRunning(false);
-  };
-
-  const handleResetTimer = () => {
-    setIsTimerRunning(false);
-    setTimer(10);
-  };
-
-  const completeSet = () => {
-    if (!completedSets.includes(currentSet)) {
-      setCompletedSets([...completedSets, currentSet]);
-      
-      // Mostra o timer e inicia automaticamente
-      setShowTimer(true);
-      setTimer(10);
-      handleStartTimer();
-    }
-  };
-
-  const nextExercise = () => {
-    if (currentExerciseIndex < exercises.length - 1) {
-      setCurrentExerciseIndex(currentExerciseIndex + 1);
-      setCurrentSet(1);
-      setCompletedSets([]);
-      setTimer(10);
-      setIsTimerRunning(false);
-      setShowTimer(false);
-    } else {
-      // Treino completo
-      alert('Parabéns! Treino concluído!');
-      navigation.goBack();
-    }
-  };
-
-  const previousExercise = () => {
-    if (currentExerciseIndex > 0) {
-      setCurrentExerciseIndex(currentExerciseIndex - 1);
-      setCurrentSet(1);
-      setCompletedSets([]);
-      setTimer(10);
-      setIsTimerRunning(false);
-      setShowTimer(false);
-    }
-  };
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const renderProgressChart = () => {
-    const chartData = {
-      labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
-      datasets: [
-        {
-          data: [60, 65, 70, 75],
-          color: (opacity = 1) => `rgba(0, 122, 255, ${opacity})`,
-          strokeWidth: 2
-        }
-      ]
-    };
-
-    return (
-      <LineChart
-        data={chartData}
-        width={width - 80}
-        height={200}
-        chartConfig={{
-          backgroundColor: '#ffffff',
-          backgroundGradientFrom: '#ffffff',
-          backgroundGradientTo: '#ffffff',
-          decimalPlaces: 0,
-          color: (opacity = 1) => `rgba(0, 122, 255, ${opacity})`,
-          labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-          style: {
-            borderRadius: 16
-          },
-          propsForDots: {
-            r: '6',
-            strokeWidth: '2',
-            stroke: '#007AFF'
-          }
-        }}
-        bezier
-        style={{
-          marginVertical: 8,
-          borderRadius: 16
-        }}
-      />
-    );
-  };
-
-  const renderSeriesGrid = () => {
-    const series = Array.from({ length: currentExercise.sets }, (_, index) => {
-      const setNumber = index + 1;
-      const isCompleted = completedSets.includes(setNumber);
-      const isCurrent = setNumber === currentSet;
-      const weightKey = `${currentExercise.id}_${setNumber}`;
-      
-      return (
-        <View key={setNumber} style={styles.seriesItem}>
-          <View 
-            style={[
-              styles.seriesCircle,
-              isCompleted && styles.seriesCircleCompleted,
-              isCurrent && styles.seriesCircleCurrent
-            ]}
-          >
-            {isCompleted ? (
-              <Ionicons name="checkmark" size={20} color="#fff" />
-            ) : (
-              <Text style={[
-                styles.seriesCircleText,
-                isCurrent && styles.seriesCircleTextCurrent
-              ]}>
-                {setNumber}
-              </Text>
-            )}
-          </View>
-          <Text style={styles.seriesReps}>{currentExercise.reps} reps</Text>
-          <View style={styles.weightInputContainer}>
-            <Ionicons 
-              name="barbell" 
-              size={16} 
-              color={isCurrent ? "#007AFF" : "#999"} 
-              style={styles.weightIcon}
-            />
-            <TextInput
-              style={[
-                styles.weightInput,
-                isCurrent && styles.weightInputActive
-              ]}
-              value={weights[weightKey] || ''}
-              onChangeText={(text) => setWeights({
-                ...weights,
-                [weightKey]: text
-              })}
-              placeholder={currentExercise.weight}
-              keyboardType="numeric"
-              placeholderTextColor="#999"
-              editable={isCurrent}
-            />
-            <Text style={styles.weightUnit}>kg</Text>
-          </View>
-        </View>
-      );
+  const setLineDone = (exId: string, i: number, value: boolean) =>
+    setDone((prev) => {
+      const arr = [...(prev[exId] ?? [])];
+      arr[i] = value;
+      return { ...prev, [exId]: arr };
     });
 
-    if (currentExercise.sets === 4) {
-      return (
-        <View style={styles.seriesGrid}>
-          <View style={styles.seriesRow}>
-            {series.slice(0, 2)}
-          </View>
-          <View style={styles.seriesRow}>
-            {series.slice(2, 4)}
-          </View>
-        </View>
-      );
-    } else {
-      return (
-        <View style={styles.seriesContainer}>
-          {series}
-        </View>
-      );
-    }
+  const finishWorkout = () => {
+    const minutes = Math.max(1, Math.round((Date.now() - startedAt.current) / 60000));
+    navigation.replace('WorkoutDone', { workoutId: workout.id, minutes, sets: totalDoneSets });
   };
 
+  const goTo = (i: number) => {
+    setRest(null);
+    setIndex(Math.max(0, Math.min(exercises.length - 1, i)));
+  };
+
+  /** Conclui a próxima linha e, se houver, abre o descanso com o tempo definido no exercício. */
+  const completeNext = () => {
+    if (allDone) {
+      if (isLast) finishWorkout();
+      else goTo(index + 1);
+      return;
+    }
+    const line = exercise.lines[nextLine];
+    setLineDone(exercise.id, nextLine, true);
+    if (line.restAfter <= 0) return;
+
+    // O que vem depois: próxima linha deste exercício ou o próximo exercício.
+    const following = exercise.lines.findIndex((_, i) => i > nextLine && !doneLines[i]);
+    let nextTitle: string;
+    let nextText: string;
+    if (following !== -1) {
+      const n = exercise.lines[following];
+      nextTitle = `A seguir: ${lineName(n)}`;
+      nextText = `${n.target} com ${kgText(kgFor(exercise, following))}`;
+    } else if (!isLast) {
+      const nx = exercises[index + 1];
+      nextTitle = `A seguir: ${nx.name}`;
+      nextText = `${methodInfo[nx.method].name}, ${nx.summary}`;
+    } else {
+      nextTitle = 'Última série feita';
+      nextText = 'Depois do descanso, finalize o treino.';
+    }
+    setRest({
+      seconds: line.restAfter,
+      doneLabel: `${exercise.name}, ${lineName(line)} concluída`,
+      nextTitle,
+      nextText,
+    });
+  };
+
+  const endRest = useCallback(() => {
+    setRest(null);
+  }, []);
+
+  const confirmExit = () =>
+    Alert.alert('Sair do treino?', 'As séries marcadas neste treino não serão salvas.', [
+      { text: 'Continuar treinando', style: 'cancel' },
+      { text: 'Sair', style: 'destructive', onPress: () => navigation.goBack() },
+    ]);
+
+  if (rest) return <RestView info={rest} onFinish={endRest} />;
+
+  const actionTitle = allDone
+    ? isLast
+      ? 'Finalizar treino'
+      : 'Próximo exercício'
+    : `Concluir ${lineName(exercise.lines[nextLine])}`;
+
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Treino A</Text>
-        <View style={styles.headerRight}>
-          <Ionicons name="fitness" size={24} color="#fff" />
+    <Screen
+      footer={
+        <View style={styles.row}>
+          <Button title="Anterior" onPress={() => goTo(index - 1)} disabled={index === 0} />
+          <Button title={actionTitle} variant="primary" style={styles.flex} onPress={completeNext} />
+          <Button title="Próximo" onPress={() => goTo(index + 1)} disabled={isLast} />
         </View>
+      }
+    >
+      <View style={styles.row}>
+        <Pressable onPress={confirmExit} hitSlop={10} accessibilityRole="button">
+          <Muted>Sair do treino</Muted>
+        </Pressable>
+        <Muted>
+          Exercício {index + 1} de {exercises.length}
+        </Muted>
+      </View>
+      <ProgressBar pct={((index + 1) / exercises.length) * 100} />
+
+      <Title accessibilityRole="header">{exercise.name}</Title>
+
+      <Card tone="outline">
+        <View style={styles.row}>
+          <Heading style={styles.methodName}>{info.name}</Heading>
+          <Button title="O que é?" accessibilityLabel={`O que é ${info.name}?`} onPress={() => setSheetOpen(true)} />
+        </View>
+        <Body style={styles.methodHow}>{info.how}</Body>
+      </Card>
+
+      <View style={styles.row}>
+        <Button
+          title="Ver vídeo"
+          style={styles.flex}
+          onPress={() => navigation.navigate('ExerciseVideo', { title: exercise.name, tip: exercise.videoTip })}
+        />
+        <Button
+          title="Histórico de cargas"
+          style={styles.flex}
+          onPress={() => navigation.navigate('LoadHistory', { exerciseId: exercise.id })}
+        />
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.exerciseContainer}>
-          {/* Nome do Exercício */}
-          <View style={styles.exerciseNameSection}>
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('ExerciseDetail', {
-                  exerciseId: currentExercise.id,
-                  exerciseName: currentExercise.name,
-                })
-              }
-            >
-              <Text style={styles.exerciseName}>{currentExercise.name}</Text>
-            </TouchableOpacity>
-            <Text style={styles.exerciseDetails}>{currentExercise.sets} séries • {currentExercise.reps} repetições</Text>
-          </View>
-
-          {/* Video do Exercício */}
-          <View style={styles.videoSection}>
-            <View style={styles.videoContainer}>
-              <Ionicons name="play-circle" size={60} color="#007AFF" />
-              <Text style={styles.videoText}>Vídeo do Exercício</Text>
-            </View>
-          </View>
-
-          {/* Músculos Ativados */}
-          <View style={styles.musclesSection}>
-            <Text style={styles.sectionTitle}>Músculos Ativados</Text>
-            <View style={styles.muscleImageContainer}>
-              <Ionicons name="body" size={60} color="#007AFF" />
-              <Text style={styles.muscleImageText}>Imagem dos Músculos</Text>
-            </View>
-            <View style={styles.muscleTags}>
-              {currentExercise.muscles.map((muscle, index) => (
-                <View key={index} style={styles.muscleTag}>
-                  <Text style={styles.muscleTagText}>{muscle}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-
-          {/* Progresso das Séries com Setas */}
-          <View style={styles.progressSection}>
-            <TouchableOpacity 
-              style={[
-                styles.progressArrow,
-                currentExerciseIndex === 0 && styles.progressArrowDisabled
-              ]}
-              onPress={previousExercise}
-              disabled={currentExerciseIndex === 0}
-            >
-              <Ionicons 
-                name="arrow-back" 
-                size={20} 
-                color={currentExerciseIndex === 0 ? "#999" : "#007AFF"} 
-              />
-            </TouchableOpacity>
-            
-            <Text style={styles.progressText}>
-              Faltam {currentExercise.sets - completedSets.length} de {currentExercise.sets} séries
-            </Text>
-            
-            <TouchableOpacity 
-              style={[
-                styles.progressArrow,
-                currentExerciseIndex === exercises.length - 1 && styles.progressArrowDisabled
-              ]}
-              onPress={nextExercise}
-              disabled={currentExerciseIndex === exercises.length - 1}
-            >
-              <Ionicons 
-                name="arrow-forward" 
-                size={20} 
-                color={currentExerciseIndex === exercises.length - 1 ? "#999" : "#007AFF"} 
-              />
-            </TouchableOpacity>
-          </View>
-
-          {/* Séries */}
-          <View style={styles.seriesSection}>
-            <Text style={styles.sectionTitle}>Séries</Text>
-            {renderSeriesGrid()}
-          </View>
-
-          {/* Ver Progresso das Cargas - Texto Simples */}
-          <View style={styles.progressTextSection}>
-            <TouchableOpacity onPress={() => setShowProgressModal(true)}>
-              <Text style={styles.progressTextLink}>Ver progresso das cargas</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Action Buttons */}
-          <View style={styles.actionButtons}>
-            <TouchableOpacity 
-              style={[
-                styles.completeSetButton,
-                completedSets.includes(currentSet) && styles.completeSetButtonCompleted,
-                showTimer && styles.completeSetButtonWithTimer
-              ]}
-              onPress={completeSet}
-              disabled={completedSets.includes(currentSet)}
-            >
-              {showTimer ? (
-                <View style={styles.timerInButton}>
-                  <Ionicons name="time" size={20} color="#fff" />
-                  <Text style={styles.timerInButtonText}>{formatTime(timer)}</Text>
+      <Card>
+        <View style={styles.grid}>
+          <Muted style={styles.colSet}>Série</Muted>
+          <Muted style={styles.colDo}>Fazer</Muted>
+          <Muted style={styles.colKg}>Kg</Muted>
+          <Muted style={styles.colOk}>Feita</Muted>
+        </View>
+        {exercise.lines.map((line, i) => {
+          const isDone = !!doneLines[i];
+          const isCurrent = i === nextLine;
+          const bodyweight = line.kg === 'corpo';
+          return (
+            <View key={`${exercise.id}-${line.label}`} style={[styles.grid, isCurrent && styles.gridCurrent]}>
+              <Text style={[styles.colSet, styles.setLabel]}>{line.label}</Text>
+              <Text style={[styles.colDo, styles.doText]}>{line.target}</Text>
+              {bodyweight ? (
+                <View style={[styles.colKg, styles.kgBox]}>
+                  <Text style={styles.kgText}>corpo</Text>
                 </View>
               ) : (
-                <>
-                  <Ionicons 
-                    name="checkmark" 
-                    size={20} 
-                    color="#fff" 
-                    style={styles.buttonIcon}
-                  />
-                  <Text style={styles.completeSetButtonText}>
-                    {completedSets.includes(currentSet) 
-                      ? `Série ${currentSet} Concluída` 
-                      : `Concluir Série ${currentSet}`
-                    }
-                  </Text>
-                </>
+                <TextInput
+                  style={[styles.colKg, styles.kgBox, styles.kgText, isCurrent && styles.kgBoxCurrent]}
+                  value={kgFor(exercise, i)}
+                  onChangeText={(t) => setKg((p) => ({ ...p, [`${exercise.id}:${i}`]: t.replace(/[^0-9.,]/g, '') }))}
+                  keyboardType="decimal-pad"
+                  selectTextOnFocus
+                  accessibilityLabel={`Carga da ${lineName(line)}, em quilos`}
+                />
               )}
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.nextExerciseButton}
-              onPress={nextExercise}
-            >
-              <Text style={styles.nextExerciseButtonText}>Próximo Exercício</Text>
-              <Ionicons 
-                name="arrow-forward" 
-                size={20} 
-                color="#fff" 
-                style={styles.buttonIcon}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </ScrollView>
-
-      {/* Progress Modal */}
-      <Modal
-        visible={showProgressModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowProgressModal(false)}
-      >
-        <View style={styles.progressModal}>
-          <View style={styles.progressModalContent}>
-            <View style={styles.progressModalHeader}>
-              <Text style={styles.progressModalTitle}>Progresso de Cargas - {currentExercise.name}</Text>
-              <TouchableOpacity 
-                style={styles.progressModalClose}
-                onPress={() => setShowProgressModal(false)}
+              <Pressable
+                style={[styles.colOk, styles.okBox, isDone && { backgroundColor: colors.success }]}
+                onPress={() => setLineDone(exercise.id, i, !isDone)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: isDone }}
+                accessibilityLabel={`${lineNameCap(line)} feita`}
               >
-                <Ionicons name="close" size={24} color="#666" />
-              </TouchableOpacity>
+                <Text style={styles.okText}>{isDone ? '✓' : ''}</Text>
+              </Pressable>
             </View>
+          );
+        })}
+      </Card>
 
-            <View style={styles.progressChart}>
-              {renderProgressChart()}
-            </View>
+      <Muted>{exercise.note}</Muted>
+      <Muted>Descanso entre séries: {exercise.restSeconds} s</Muted>
 
-            <View style={styles.progressStats}>
-              <View style={styles.progressStat}>
-                <Text style={styles.progressStatValue}>75kg</Text>
-                <Text style={styles.progressStatLabel}>Atual</Text>
-              </View>
-              <View style={styles.progressStat}>
-                <Text style={styles.progressStatValue}>60kg</Text>
-                <Text style={styles.progressStatLabel}>Inicial</Text>
-              </View>
-              <View style={styles.progressStat}>
-                <Text style={styles.progressStatValue}>+15kg</Text>
-                <Text style={styles.progressStatLabel}>Ganho</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-      </Modal>
-    </SafeAreaView>
+      <MethodSheet
+        method={sheetOpen ? exercise.method : null}
+        onClose={() => setSheetOpen(false)}
+        onVideo={(m) => {
+          setSheetOpen(false);
+          navigation.navigate('ExerciseVideo', { title: methodInfo[m].name, tip: methodInfo[m].example });
+        }}
+      />
+    </Screen>
   );
 };
 

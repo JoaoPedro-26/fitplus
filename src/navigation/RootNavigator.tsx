@@ -8,6 +8,11 @@ import WorkoutDetailScreen from '../screens/student/WorkoutDetailScreen';
 import ExerciseDetailScreen from '../screens/student/ExerciseDetailScreen';
 import WorkoutExecutionScreen from '../screens/student/WorkoutExecution';
 import DietasAlunoScreen from '../screens/student/StudentDiets';
+import TreinoConcluidoScreen from '../screens/student/WorkoutDone';
+import VideoExercicioScreen from '../screens/student/ExerciseVideo';
+import GuiaMetodosScreen from '../screens/student/MethodGuide';
+import HistoricoCargasScreen from '../screens/student/LoadHistory';
+import MinhasCargasScreen from '../screens/student/MyLoads';
 import MontarTreinoScreen from '../screens/teacher/MountTraining';
 import MontarTreinoAlunoScreen from '../screens/teacher/MountTrainingStudent';
 import MontarDietaScreen from '../screens/teacher/MountDiet';
@@ -28,7 +33,16 @@ const RootNavigator = () => (
     <Stack.Screen name="AlunoTabs" component={AlunoNavigator} />
     <Stack.Screen name="WorkoutDetail" component={WorkoutDetailScreen} />
     <Stack.Screen name="ExerciseDetail" component={ExerciseDetailScreen} />
-    <Stack.Screen name="WorkoutExecution" component={WorkoutExecutionScreen} />
+    <Stack.Screen name="WorkoutExecution" component={WorkoutExecutionScreen} options={{ gestureEnabled: false }} />
+    <Stack.Screen name="WorkoutDone" component={TreinoConcluidoScreen} options={{ gestureEnabled: false }} />
+    <Stack.Screen
+      name="ExerciseVideo"
+      component={VideoExercicioScreen}
+      options={{ presentation: 'modal' }}
+    />
+    <Stack.Screen name="MethodGuide" component={GuiaMetodosScreen} />
+    <Stack.Screen name="LoadHistory" component={HistoricoCargasScreen} />
+    <Stack.Screen name="MyLoads" component={MinhasCargasScreen} />
     <Stack.Screen name="Diet" component={DietasAlunoScreen} />
     <Stack.Screen name="MontarTreino" component={MontarTreinoScreen} />
     <Stack.Screen name="MontarTreinoAluno" component={MontarTreinoAlunoScreen} />
