@@ -13,6 +13,11 @@ import VideoExercicioScreen from '../screens/student/ExerciseVideo';
 import GuiaMetodosScreen from '../screens/student/MethodGuide';
 import HistoricoCargasScreen from '../screens/student/LoadHistory';
 import MinhasCargasScreen from '../screens/student/MyLoads';
+import RefeicaoScreen from '../screens/student/DietMeal';
+import ObservacoesDietaScreen from '../screens/student/DietNotes';
+import NovaPublicacaoScreen from '../screens/student/NewPost';
+import ComentariosScreen from '../screens/student/PostComments';
+import DesafioScreen from '../screens/student/Challenge';
 import MontarTreinoScreen from '../screens/teacher/MountTraining';
 import MontarTreinoAlunoScreen from '../screens/teacher/MountTrainingStudent';
 import MontarDietaScreen from '../screens/teacher/MountDiet';
@@ -44,6 +49,11 @@ const RootNavigator = () => (
     <Stack.Screen name="LoadHistory" component={HistoricoCargasScreen} />
     <Stack.Screen name="MyLoads" component={MinhasCargasScreen} />
     <Stack.Screen name="Diet" component={DietasAlunoScreen} />
+    <Stack.Screen name="DietMeal" component={RefeicaoScreen} />
+    <Stack.Screen name="DietNotes" component={ObservacoesDietaScreen} />
+    <Stack.Screen name="NewPost" component={NovaPublicacaoScreen} options={{ presentation: 'modal' }} />
+    <Stack.Screen name="PostComments" component={ComentariosScreen} />
+    <Stack.Screen name="Challenge" component={DesafioScreen} />
     <Stack.Screen name="MontarTreino" component={MontarTreinoScreen} />
     <Stack.Screen name="MontarTreinoAluno" component={MontarTreinoAlunoScreen} />
     <Stack.Screen name="MontarDieta" component={MontarDietaScreen} />

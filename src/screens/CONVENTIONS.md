@@ -125,3 +125,16 @@ Hook relacionado: `useStudentSearch` em `src/hooks/` — filtro por nome/CPF com
 | `progress.mock.ts` | `mockWeightChartData`, `mockChartConfig` |
 
 Regenerar mocks a partir das telas (se necessário): `node scripts/generate-mocks.js`
+
+## Novo visual do aluno (branch `novo-layout`)
+
+- Cores, raios e fontes: `src/theme.ts`. Não usar cores soltas nas telas do aluno.
+- Componentes base: `src/components/ui` (`Screen`, `Card`, `Button`, `TabBar`, `Segmented`, `LineChart`...).
+- `src/components/student/MethodSheet.tsx`: explicação de cada método de treino.
+- Abas do aluno: Início, Treinos, Turma, Progresso, Perfil. As demais telas do aluno
+  (execução, dieta, cargas, vídeo, turma) ficam no `RootNavigator` para cobrir as abas.
+- Navegação tipada: `useRootNavigation()` em `src/navigation/useRootNavigation.ts`.
+- Dados de exemplo do aluno: `student.mock.ts`, `studentWorkouts.mock.ts` (métodos e
+  séries com descanso por linha), `studentDiet.mock.ts`, `turma.mock.ts`, `loads.ts`.
+  O que o aluno muda (refeição feita, publicações, aplausos) fica só em memória.
+- Os mocks antigos (`mockWorkouts`, `mockStudentDiet`...) continuam para não quebrar nada.
