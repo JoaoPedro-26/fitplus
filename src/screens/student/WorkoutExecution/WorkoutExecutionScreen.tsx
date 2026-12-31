@@ -8,16 +8,14 @@ import { Screen, Card, Button, Title, Heading, Body, Muted, ProgressBar } from '
 import { MethodSheet } from '../../../components/student/MethodSheet';
 import { findWorkout, methodInfo, type StudentExercise, type StudentSetLine } from '../../../mocks';
 import { colors } from '../../../theme';
-import { RestView, type RestInfo } from './RestView';
+import { RestCard, type RestInfo } from './RestCard';
 import { styles } from './WorkoutExecutionScreen.styles';
 
+const isNumbered = (l: StudentSetLine) => /^\d+$/.test(l.label);
 /** "série 2" para linhas numéricas; "Drop 1", "2A" ficam como estão. */
-const lineName = (l: StudentSetLine) => (/^\d+$/.test(l.label) ? `série ${l.label}` : l.label);
-const lineNameCap = (l: StudentSetLine) => {
-  const n = lineName(l);
-  return n.charAt(0).toUpperCase() + n.slice(1);
-};
-const kgText = (kg: string) => (kg === 'corpo' ? 'peso do corpo' : `${kg} kg`);
+const lineName = (l: StudentSetLine) => (isNumbered(l) ? `série ${l.label}` : l.label);
+/** "a série 3" / "o Drop 1" */
+const lineWithArticle = (l: StudentSetLine) => `${isNumbered(l) ? 'a' : 'o'} ${lineName(l)}`;
 
 const WorkoutExecutionScreen = () => {
   const navigation = useRootNavigation();
@@ -31,7 +29,8 @@ const WorkoutExecutionScreen = () => {
   const [done, setDone] = useState<Record<string, boolean[]>>({});
   /** Carga digitada: kg["exerciseId:linha"] */
   const [kg, setKg] = useState<Record<string, string>>({});
-  const [rest, setRest] = useState<RestInfo | null>(null);
+  /** Descanso em andamento (vale para o treino todo, mesmo trocando de exercício) */
+  const [rest, setRest] = useState<(RestInfo & { key: number }) | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const exercise: StudentExercise = exercises[index];
@@ -40,6 +39,8 @@ const WorkoutExecutionScreen = () => {
   const allDone = nextLine === -1;
   const isLast = index === exercises.length - 1;
   const info = methodInfo[exercise.method];
+  /** Próxima linha pendente depois da atual */
+  const following = allDone ? -1 : exercise.lines.findIndex((_, i) => i > nextLine && !doneLines[i]);
 
   const totalDoneSets = useMemo(
     () => Object.values(done).reduce((sum, arr) => sum + arr.filter(Boolean).length, 0),
@@ -48,24 +49,14 @@ const WorkoutExecutionScreen = () => {
 
   const kgFor = (ex: StudentExercise, i: number) => kg[`${ex.id}:${i}`] ?? ex.lines[i].kg;
 
-  const setLineDone = (exId: string, i: number, value: boolean) =>
-    setDone((prev) => {
-      const arr = [...(prev[exId] ?? [])];
-      arr[i] = value;
-      return { ...prev, [exId]: arr };
-    });
-
   const finishWorkout = () => {
     const minutes = Math.max(1, Math.round((Date.now() - startedAt.current) / 60000));
     navigation.replace('WorkoutDone', { workoutId: workout.id, minutes, sets: totalDoneSets });
   };
 
-  const goTo = (i: number) => {
-    setRest(null);
-    setIndex(Math.max(0, Math.min(exercises.length - 1, i)));
-  };
+  const goTo = (i: number) => setIndex(Math.max(0, Math.min(exercises.length - 1, i)));
 
-  /** Conclui a próxima linha e, se houver, abre o descanso com o tempo definido no exercício. */
+  /** Conclui a linha atual e, se ela tiver descanso, liga o cronômetro com o tempo do exercício. */
   const completeNext = () => {
     if (allDone) {
       if (isLast) finishWorkout();
@@ -73,36 +64,21 @@ const WorkoutExecutionScreen = () => {
       return;
     }
     const line = exercise.lines[nextLine];
-    setLineDone(exercise.id, nextLine, true);
-    if (line.restAfter <= 0) return;
-
-    // O que vem depois: próxima linha deste exercício ou o próximo exercício.
-    const following = exercise.lines.findIndex((_, i) => i > nextLine && !doneLines[i]);
-    let nextTitle: string;
-    let nextText: string;
-    if (following !== -1) {
-      const n = exercise.lines[following];
-      nextTitle = `A seguir: ${lineName(n)}`;
-      nextText = `${n.target} com ${kgText(kgFor(exercise, following))}`;
-    } else if (!isLast) {
-      const nx = exercises[index + 1];
-      nextTitle = `A seguir: ${nx.name}`;
-      nextText = `${methodInfo[nx.method].name}, ${nx.summary}`;
-    } else {
-      nextTitle = 'Última série feita';
-      nextText = 'Depois do descanso, finalize o treino.';
-    }
-    setRest({
-      seconds: line.restAfter,
-      doneLabel: `${exercise.name}, ${lineName(line)} concluída`,
-      nextTitle,
-      nextText,
+    setDone((prev) => {
+      const arr = [...(prev[exercise.id] ?? [])];
+      arr[nextLine] = true;
+      return { ...prev, [exercise.id]: arr };
     });
+    if (line.restAfter <= 0) return; // drop set e primeira metade do bi-set: segue direto
+
+    let hint: string;
+    if (following !== -1) hint = `Vibra ao acabar e libera ${lineWithArticle(exercise.lines[following])}.`;
+    else if (!isLast) hint = `Vibra ao acabar. A seguir: ${exercises[index + 1].name}.`;
+    else hint = 'Vibra ao acabar. Depois, finalize o treino.';
+    setRest({ seconds: line.restAfter, hint, key: Date.now() });
   };
 
-  const endRest = useCallback(() => {
-    setRest(null);
-  }, []);
+  const endRest = useCallback(() => setRest(null), []);
 
   const confirmExit = () =>
     Alert.alert('Sair do treino?', 'As séries marcadas neste treino não serão salvas.', [
@@ -110,22 +86,42 @@ const WorkoutExecutionScreen = () => {
       { text: 'Sair', style: 'destructive', onPress: () => navigation.goBack() },
     ]);
 
-  if (rest) return <RestView info={rest} onFinish={endRest} />;
-
-  const actionTitle = allDone
-    ? isLast
-      ? 'Finalizar treino'
-      : 'Próximo exercício'
-    : `Concluir ${lineName(exercise.lines[nextLine])}`;
+  // Texto do botão grande e o que acontece depois de tocar.
+  let ctaTitle: string;
+  let ctaSub: string;
+  if (allDone) {
+    ctaTitle = isLast ? 'Finalizar treino' : 'Próximo exercício';
+    ctaSub = isLast ? `${totalDoneSets} séries feitas` : exercises[index + 1].name;
+  } else {
+    const line = exercise.lines[nextLine];
+    ctaTitle = `✓ Concluir ${lineName(line)}`;
+    if (line.restAfter > 0) ctaSub = `inicia o descanso de ${line.restAfter} s`;
+    else if (following !== -1) ctaSub = `sem descanso, vá para ${lineWithArticle(exercise.lines[following])}`;
+    else ctaSub = 'sem descanso';
+  }
 
   return (
     <Screen
       footer={
-        <View style={styles.row}>
-          <Button title="Anterior" onPress={() => goTo(index - 1)} disabled={index === 0} />
-          <Button title={actionTitle} variant="primary" style={styles.flex} onPress={completeNext} />
-          <Button title="Próximo" onPress={() => goTo(index + 1)} disabled={isLast} />
-        </View>
+        <>
+          {rest ? (
+            <RestCard key={rest.key} info={rest} onFinish={endRest} />
+          ) : (
+            <Pressable
+              onPress={completeNext}
+              accessibilityRole="button"
+              accessibilityLabel={`${ctaTitle.replace('✓ ', '')}, ${ctaSub}`}
+              style={({ pressed }) => [styles.cta, pressed && { opacity: 0.8 }]}
+            >
+              <Text style={styles.ctaTitle}>{ctaTitle}</Text>
+              <Text style={styles.ctaSub}>{ctaSub}</Text>
+            </Pressable>
+          )}
+          <View style={styles.row}>
+            <Button title="Anterior" style={styles.flex} onPress={() => goTo(index - 1)} disabled={index === 0} />
+            <Button title="Próximo" style={styles.flex} onPress={() => goTo(index + 1)} disabled={isLast} />
+          </View>
+        </>
       }
     >
       <View style={styles.row}>
@@ -145,7 +141,8 @@ const WorkoutExecutionScreen = () => {
           <Heading style={styles.methodName}>{info.name}</Heading>
           <Button title="O que é?" accessibilityLabel={`O que é ${info.name}?`} onPress={() => setSheetOpen(true)} />
         </View>
-        <Body style={styles.methodHow}>{info.how}</Body>
+        {/* Durante o descanso a explicação some para caber o cronômetro. */}
+        {rest ? null : <Body style={styles.methodHow}>{info.how}</Body>}
       </Card>
 
       <View style={styles.row}>
@@ -166,7 +163,7 @@ const WorkoutExecutionScreen = () => {
           <Muted style={styles.colSet}>Série</Muted>
           <Muted style={styles.colDo}>Fazer</Muted>
           <Muted style={styles.colKg}>Kg</Muted>
-          <Muted style={styles.colOk}>Feita</Muted>
+          <Muted style={[styles.colStatus, styles.center]}>Status</Muted>
         </View>
         {exercise.lines.map((line, i) => {
           const isDone = !!doneLines[i];
@@ -190,22 +187,25 @@ const WorkoutExecutionScreen = () => {
                   accessibilityLabel={`Carga da ${lineName(line)}, em quilos`}
                 />
               )}
-              <Pressable
-                style={[styles.colOk, styles.okBox, isDone && { backgroundColor: colors.success }]}
-                onPress={() => setLineDone(exercise.id, i, !isDone)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: isDone }}
-                accessibilityLabel={`${lineNameCap(line)} feita`}
+              <View
+                style={styles.colStatus}
+                accessible
+                accessibilityLabel={isDone ? 'Concluída' : isCurrent ? 'A seguir' : 'Pendente'}
               >
-                <Text style={styles.okText}>{isDone ? '✓' : ''}</Text>
-              </Pressable>
+                {isDone ? (
+                  <Text style={[styles.statusText, { color: colors.success, fontSize: 20 }]}>✓</Text>
+                ) : isCurrent ? (
+                  <Text style={[styles.statusText, { color: colors.primarySoft, fontSize: 13 }]}>a seguir</Text>
+                ) : (
+                  <Text style={[styles.statusText, { color: colors.muted }]}>–</Text>
+                )}
+              </View>
             </View>
           );
         })}
       </Card>
 
       <Muted>{exercise.note}</Muted>
-      <Muted>Descanso entre séries: {exercise.restSeconds} s</Muted>
 
       <MethodSheet
         method={sheetOpen ? exercise.method : null}
