@@ -118,6 +118,7 @@ export interface AppSettings {
 export type {
   RootStackParamList,
   ProfessorStackParamList,
+  AlunoTabParamList,
   AlunoStackParamList,
   WorkoutsStackParamList,
 } from './navigation';

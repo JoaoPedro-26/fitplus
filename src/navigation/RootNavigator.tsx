@@ -6,6 +6,8 @@ import RoleSelectionScreen from '../screens/shared/auth/RoleSelectionScreen';
 import LoginScreen from '../screens/shared/auth/LoginScreen';
 import WorkoutDetailScreen from '../screens/student/WorkoutDetailScreen';
 import ExerciseDetailScreen from '../screens/student/ExerciseDetailScreen';
+import WorkoutExecutionScreen from '../screens/student/WorkoutExecution';
+import DietasAlunoScreen from '../screens/student/StudentDiets';
 import MontarTreinoScreen from '../screens/teacher/MountTraining';
 import MontarTreinoAlunoScreen from '../screens/teacher/MountTrainingStudent';
 import MontarDietaScreen from '../screens/teacher/MountDiet';
@@ -26,6 +28,8 @@ const RootNavigator = () => (
     <Stack.Screen name="AlunoTabs" component={AlunoNavigator} />
     <Stack.Screen name="WorkoutDetail" component={WorkoutDetailScreen} />
     <Stack.Screen name="ExerciseDetail" component={ExerciseDetailScreen} />
+    <Stack.Screen name="WorkoutExecution" component={WorkoutExecutionScreen} />
+    <Stack.Screen name="Diet" component={DietasAlunoScreen} />
     <Stack.Screen name="MontarTreino" component={MontarTreinoScreen} />
     <Stack.Screen name="MontarTreinoAluno" component={MontarTreinoAlunoScreen} />
     <Stack.Screen name="MontarDieta" component={MontarDietaScreen} />
